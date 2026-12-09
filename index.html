@@ -1,0 +1,346 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <meta name="theme-color" content="#140e1a" />
+  <title>G1650 – Loom Theodolite</title>
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <div id="app" class="app-root">
+    <!-- Animated Atmospheric Background Canvas (used on Menu & behind UI) -->
+    <canvas id="bg-canvas" aria-hidden="true"></canvas>
+
+    <!-- MAIN MENU SCREEN -->
+    <section id="menu-screen" class="screen active" aria-label="Main Menu">
+      <div class="menu-card">
+        <div class="game-badge">PROJECT ID: G1650</div>
+        <div class="title-ornament" aria-hidden="true">
+          <span class="orn-line"></span>
+          <span class="orn-diamond"></span>
+          <span class="orn-line"></span>
+        </div>
+        <h1 class="game-title">LOOM THEODOLITE</h1>
+        <p class="game-subtitle">Align the Light. Weave the Path.</p>
+
+        <div class="menu-stats-pill" id="menu-progress-pill">
+          <span>Levels Cleared: <strong id="menu-cleared-count">0 / 10</strong></span>
+          <span class="dot-sep">•</span>
+          <span>Stars: <strong id="menu-stars-count">0 / 30</strong></span>
+        </div>
+
+        <nav class="menu-buttons" aria-label="Main Navigation">
+          <button id="btn-play" class="btn btn-primary btn-lg">
+            <span class="btn-icon">▶</span>
+            <span>Play Game</span>
+          </button>
+          <button id="btn-levels" class="btn btn-secondary">
+            <span class="btn-icon">◈</span>
+            <span>Level Selection</span>
+          </button>
+          <button id="btn-how-to-play" class="btn btn-secondary">
+            <span class="btn-icon">?</span>
+            <span>How to Play</span>
+          </button>
+          <div class="menu-row-split">
+            <button id="btn-settings" class="btn btn-ghost">
+              <span class="btn-icon">⚙</span>
+              <span>Settings</span>
+            </button>
+            <button id="btn-menu-sound" class="btn btn-ghost" aria-pressed="true">
+              <span class="btn-icon" id="menu-sound-icon">🔊</span>
+              <span id="menu-sound-label">Sound: ON</span>
+            </button>
+          </div>
+        </nav>
+
+        <footer class="menu-footer">
+          <span>Shuttle-Weft Optical Puzzle • Desktop &amp; Touch Ready</span>
+        </footer>
+      </div>
+    </section>
+
+    <!-- LEVEL SELECTION SCREEN -->
+    <section id="levels-screen" class="screen" aria-label="Level Selection">
+      <div class="panel-container levels-panel">
+        <header class="panel-header">
+          <div>
+            <span class="panel-eyebrow">G1650 – TAPESTRY ARCHIVE</span>
+            <h2>Select a Loom Chamber</h2>
+          </div>
+          <button id="btn-levels-back" class="btn btn-ghost btn-sm">← Back</button>
+        </header>
+        <div id="levels-grid" class="levels-grid" role="list"></div>
+      </div>
+    </section>
+
+    <!-- GAMEPLAY SCREEN -->
+    <section id="game-screen" class="screen" aria-label="Gameplay">
+      <!-- Top HUD -->
+      <header class="hud-top">
+        <div class="hud-top-left">
+          <button id="btn-pause" class="btn btn-icon-only" title="Pause Game" aria-label="Pause Game">❚❚</button>
+          <div class="hud-title-group">
+            <span class="hud-game-tag">G1650 – LOOM THEODOLITE</span>
+            <h2 id="hud-level-title" class="hud-level-title">Level 1 – First Alignment</h2>
+          </div>
+        </div>
+        <div class="hud-top-right">
+          <div class="hud-metric-pill" title="Current Score">
+            <span class="metric-label">SCORE</span>
+            <span id="hud-score" class="metric-value">0</span>
+          </div>
+          <div class="hud-metric-pill moves-pill" id="hud-moves-pill" title="Remaining Move Budget">
+            <span class="metric-label">MOVES</span>
+            <span id="hud-moves" class="metric-value">10</span>
+          </div>
+          <button id="btn-hud-sound" class="btn btn-icon-only" title="Toggle Sound" aria-label="Toggle Sound">🔊</button>
+        </div>
+      </header>
+
+      <!-- Main Play Area (Canvas + Side/Info Panel) -->
+      <div class="game-workspace">
+        <div class="board-stage" id="board-stage">
+          <canvas id="game-canvas" aria-label="Loom Theodolite Puzzle Board"></canvas>
+          <div id="toast-container" class="toast-container" aria-live="polite"></div>
+          <div id="hint-banner" class="hint-banner hidden" role="status">
+            <span class="hint-badge">HINT</span>
+            <span id="hint-text"></span>
+            <button id="btn-close-hint" class="hint-close" aria-label="Dismiss hint">×</button>
+          </div>
+        </div>
+
+        <!-- Side / Inspector Panel -->
+        <aside class="hud-side" aria-label="Puzzle Telemetry">
+          <div class="side-card objective-card">
+            <div class="side-card-label">OBJECTIVE</div>
+            <p id="hud-objective" class="side-objective-text">Align the theodolite to weave a laser viaduct and reach the exit portal.</p>
+          </div>
+
+          <div class="side-grid-stats">
+            <div class="stat-box">
+              <span class="stat-label">CONNECTIONS</span>
+              <span id="hud-connections" class="stat-val accent-cyan">0 / 1</span>
+            </div>
+            <div class="stat-box">
+              <span class="stat-label">SHUTTLE</span>
+              <span id="hud-shuttle" class="stat-val accent-gold">—</span>
+            </div>
+            <div class="stat-box">
+              <span class="stat-label">SELECTED</span>
+              <span id="hud-selected" class="stat-val">None</span>
+            </div>
+            <div class="stat-box">
+              <span class="stat-label">ACCURACY</span>
+              <span id="hud-accuracy" class="stat-val accent-teal">100%</span>
+            </div>
+          </div>
+
+          <div class="side-mini-row">
+            <span>Mistakes: <strong id="hud-mistakes">0</strong></span>
+            <span id="hud-stars-preview" class="stars-inline" aria-label="Projected stars">★★★</span>
+          </div>
+
+          <div class="legend-strip" aria-label="Beam Legend">
+            <span class="legend-item"><i class="swatch swatch-dim"></i>Inactive</span>
+            <span class="legend-item"><i class="swatch swatch-err"></i>Blocked</span>
+            <span class="legend-item"><i class="swatch swatch-ok"></i>Aligned</span>
+            <span class="legend-item"><i class="swatch swatch-bridge"></i>Viaduct</span>
+          </div>
+        </aside>
+      </div>
+
+      <!-- Bottom Controls Bar -->
+      <footer class="hud-bottom">
+        <!-- Mobile / On-Screen Directional Pad -->
+        <div id="dpad-container" class="dpad-cluster" aria-label="Movement Controls">
+          <button class="dpad-btn dpad-up" data-dir="up" aria-label="Move Up">▲</button>
+          <div class="dpad-mid-row">
+            <button class="dpad-btn dpad-left" data-dir="left" aria-label="Move Left">◀</button>
+            <button class="dpad-btn dpad-down" data-dir="down" aria-label="Move Down">▼</button>
+            <button class="dpad-btn dpad-right" data-dir="right" aria-label="Move Right">▶</button>
+          </div>
+        </div>
+
+        <!-- Instrument & Mechanism Action Controls -->
+        <div class="action-controls">
+          <button id="btn-rot-left" class="btn btn-control" title="Rotate Selected Counter-Clockwise (Q)">
+            <span class="ctrl-icon">↺</span>
+            <span class="ctrl-text">Rotate Left</span>
+          </button>
+          <button id="btn-rot-right" class="btn btn-control" title="Rotate Selected Clockwise (E)">
+            <span class="ctrl-icon">↻</span>
+            <span class="ctrl-text">Rotate Right</span>
+          </button>
+          <div id="mechanism-buttons" class="mechanism-buttons"></div>
+        </div>
+
+        <!-- Utility Controls -->
+        <div class="utility-controls">
+          <button id="btn-hint" class="btn btn-util" title="Use Hint (H)">
+            <span>💡</span>
+            <span>Hint (<span id="hud-hints-left">2</span>)</span>
+          </button>
+          <button id="btn-reset" class="btn btn-util btn-warn" title="Reset Level (R)">
+            <span>↺</span>
+            <span>Reset</span>
+          </button>
+        </div>
+      </footer>
+    </section>
+
+    <!-- HOW TO PLAY MODAL -->
+    <div id="modal-howto" class="modal-overlay hidden" role="dialog" aria-modal="true" aria-labelledby="howto-title">
+      <div class="modal-card modal-wide">
+        <header class="modal-header">
+          <h2 id="howto-title">How to Play – Loom Theodolite</h2>
+          <button class="btn-modal-close" data-close-modal="modal-howto" aria-label="Close">×</button>
+        </header>
+        <div class="modal-body howto-grid">
+          <div class="howto-item">
+            <div class="howto-badge cyan">1</div>
+            <div>
+              <h3>Rotate Theodolites (-1 Move)</h3>
+              <p>Click or tap any glowing brass theodolite (or use Rotate Left/Right, <code>Q</code>/<code>E</code>) to turn its optical sight in 90° increments.</p>
+            </div>
+          </div>
+          <div class="howto-item">
+            <div class="howto-badge gold">2</div>
+            <div>
+              <h3>Shuttle-Weft Sync (-1 Move)</h3>
+              <p>Tap a shuttle on its track (or press <code>Space</code> / Shuttle button) to slide it along weft stops and energize linked optical nodes.</p>
+            </div>
+          </div>
+          <div class="howto-item">
+            <div class="howto-badge red">3</div>
+            <div>
+              <h3>Avoid Tangled Warp Threads</h3>
+              <p>Red/orange tangles block laser beams and cost accuracy. Route around static tangles or toggle optical switches to retract movable ones.</p>
+            </div>
+          </div>
+          <div class="howto-item">
+            <div class="howto-badge teal">4</div>
+            <div>
+              <h3>Exact Match &amp; Laser Viaducts</h3>
+              <p>When a beam cleanly reaches its target with exact alignment, a solid <strong>Laser Viaduct</strong> spans the chasm and refunds bonus moves (once per connection)!</p>
+            </div>
+          </div>
+          <div class="howto-item">
+            <div class="howto-badge purple">5</div>
+            <div>
+              <h3>Cross the Chasm to the Exit</h3>
+              <p>Move the weaver using <strong>WASD / Arrow Keys</strong> (or the on-screen D-Pad) across platforms, ladders, and glowing viaducts to reach the tapestry portal.</p>
+            </div>
+          </div>
+        </div>
+        <footer class="modal-footer">
+          <button class="btn btn-primary" data-close-modal="modal-howto">Got It</button>
+        </footer>
+      </div>
+    </div>
+
+    <!-- SETTINGS MODAL -->
+    <div id="modal-settings" class="modal-overlay hidden" role="dialog" aria-modal="true" aria-labelledby="settings-title">
+      <div class="modal-card">
+        <header class="modal-header">
+          <h2 id="settings-title">Workshop Settings</h2>
+          <button class="btn-modal-close" data-close-modal="modal-settings" aria-label="Close">×</button>
+        </header>
+        <div class="modal-body settings-list">
+          <div class="setting-row">
+            <div>
+              <strong>Sound Effects</strong>
+              <p class="setting-desc">Synthesized chimes, loom clacks, and optical tones.</p>
+            </div>
+            <button id="btn-settings-sound" class="btn btn-toggle active" aria-pressed="true">ON</button>
+          </div>
+          <div class="setting-row">
+            <div>
+              <strong>On-Screen D-Pad</strong>
+              <p class="setting-desc">Show touch movement buttons on desktop screens too.</p>
+            </div>
+            <select id="select-dpad-mode" class="setting-select" aria-label="On-screen D-Pad visibility">
+              <option value="auto">Auto (Mobile / Touch)</option>
+              <option value="always">Always Show</option>
+              <option value="off">Hide</option>
+            </select>
+          </div>
+          <div class="setting-row danger-row">
+            <div>
+              <strong>Reset Saved Progress</strong>
+              <p class="setting-desc">Clears unlocked levels, best scores, and earned stars.</p>
+            </div>
+            <button id="btn-reset-progress" class="btn btn-danger-outline">Reset Data</button>
+          </div>
+          <div id="confirm-reset-box" class="confirm-box hidden">
+            <p>Erase all saved progress and stars? This cannot be undone.</p>
+            <div class="confirm-actions">
+              <button id="btn-confirm-reset-yes" class="btn btn-danger btn-sm">Yes, Erase All</button>
+              <button id="btn-confirm-reset-no" class="btn btn-ghost btn-sm">Cancel</button>
+            </div>
+          </div>
+        </div>
+        <footer class="modal-footer">
+          <button class="btn btn-primary" data-close-modal="modal-settings">Done</button>
+        </footer>
+      </div>
+    </div>
+
+    <!-- PAUSE MODAL -->
+    <div id="modal-pause" class="modal-overlay hidden" role="dialog" aria-modal="true" aria-labelledby="pause-title">
+      <div class="modal-card modal-compact">
+        <header class="modal-header">
+          <h2 id="pause-title">Game Paused</h2>
+        </header>
+        <div class="modal-body modal-stack">
+          <button id="btn-resume" class="btn btn-primary">▶ Resume Game</button>
+          <button id="btn-pause-restart" class="btn btn-secondary">↺ Restart Level</button>
+          <button id="btn-pause-howto" class="btn btn-ghost">? How to Play</button>
+          <button id="btn-pause-menu" class="btn btn-ghost">⌂ Main Menu</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- VICTORY MODAL -->
+    <div id="modal-victory" class="modal-overlay hidden" role="dialog" aria-modal="true" aria-labelledby="victory-title">
+      <div class="modal-card modal-compact">
+        <div class="victory-ribbon">TAPESTRY ALIGNED</div>
+        <h2 id="victory-title" class="victory-heading">Level Complete!</h2>
+        <div id="victory-stars" class="result-stars" aria-label="Earned Stars">★★★</div>
+        <div class="result-stats">
+          <div class="result-stat"><span>Score</span><strong id="vic-score">0</strong></div>
+          <div class="result-stat"><span>Moves Left</span><strong id="vic-moves">0</strong></div>
+          <div class="result-stat"><span>Accuracy</span><strong id="vic-accuracy">100%</strong></div>
+          <div class="result-stat"><span>Mistakes</span><strong id="vic-mistakes">0</strong></div>
+        </div>
+        <div class="modal-stack">
+          <button id="btn-next-level" class="btn btn-primary">Next Level ▶</button>
+          <button id="btn-victory-replay" class="btn btn-secondary">↺ Replay Level</button>
+          <button id="btn-victory-menu" class="btn btn-ghost">⌂ Main Menu</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- GAME OVER MODAL -->
+    <div id="modal-gameover" class="modal-overlay hidden" role="dialog" aria-modal="true" aria-labelledby="gameover-title">
+      <div class="modal-card modal-compact">
+        <div class="gameover-ribbon">MOVE BUDGET DEPLETED</div>
+        <h2 id="gameover-title" class="gameover-heading">Loom Unwoven</h2>
+        <p id="gameover-summary" class="gameover-summary">You ran out of moves before completing the optical viaducts.</p>
+        <div class="result-stats">
+          <div class="result-stat"><span>Connections</span><strong id="go-connections">0 / 1</strong></div>
+          <div class="result-stat"><span>Score</span><strong id="go-score">0</strong></div>
+          <div class="result-stat"><span>Mistakes</span><strong id="go-mistakes">0</strong></div>
+        </div>
+        <div class="modal-stack">
+          <button id="btn-retry-level" class="btn btn-primary">↺ Retry Level</button>
+          <button id="btn-gameover-menu" class="btn btn-ghost">⌂ Main Menu</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script src="script.js"></script>
+</body>
+</html>
