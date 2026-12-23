@@ -232,7 +232,7 @@ body {
   transform: rotate(45deg);
   box-shadow: 0 0 10px var(--accent-gold);
 }
-
+# game title
 .game-title {
   margin: 4px 0 6px;
   font-family: var(--font-display);
