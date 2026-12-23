@@ -454,6 +454,7 @@
         ...rangeCells(0, 3, 4),
         { x: 7, y: 4 },
         ...rangeCells(10, 11, 4)
+        
       ],
       chasms: [...rangeCells(4, 6, 4), ...rangeCells(8, 9, 4)],
       ladders: [],
