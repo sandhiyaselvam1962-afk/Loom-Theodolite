@@ -406,6 +406,7 @@ body {
 }
 
 /* ==================== GAMEPLAY LAYOUT ==================== */
+# game screen
 #game-screen {
   flex-direction: column;
   height: 100dvh;
