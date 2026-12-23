@@ -8,6 +8,8 @@
   const ROWS = 7;
   const STORAGE_KEY = 'g1650_loom_theodolite_v1';
 
+  # constaints and utilities
+
   // 0: Right, 1: Down, 2: Left, 3: Up
   const DIRS = [
     { dx: 1, dy: 0, name: 'Right (→)', short: 'E →' },
