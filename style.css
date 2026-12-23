@@ -110,7 +110,7 @@ body {
   opacity: 0.45;
   cursor: not-allowed;
 }
-
+# primary button
 .btn-primary {
   background: linear-gradient(135deg, #1b6d85, #12445c);
   border-color: var(--accent-cyan);
