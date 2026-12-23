@@ -122,7 +122,8 @@
     const out = [];
     for (let x = x1; x <= x2; x++) out.push({ x, y });
     return out;
-  }
+  }# range cell
+  
 
   const LEVELS = [
     {
